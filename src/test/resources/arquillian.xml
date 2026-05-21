@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<arquillian xmlns="http://jboss.org/schema/arquillian"
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:schemaLocation="http://jboss.org/schema/arquillian
+                                http://jboss.org/schema/arquillian/arquillian_1_0.xsd">
+
+    <!--
+        Arquillian-TomEE Remote: unzips the apache-tomee plume distribution,
+        starts it as a forked JVM, deploys the WAR built by ShrinkWrap, and
+        runs the @Test methods either inside the container or remotely
+        (we use @RunAsClient on the single test).
+    -->
+    <container qualifier="tomee" default="true">
+        <configuration>
+            <!-- httpPort=-1 makes TomEE pick a random free port. The
+                 @ArquillianResource URL field receives the right URL. -->
+            <property name="httpPort">-1</property>
+            <property name="stopPort">-1</property>
+            <property name="dir">target/tomee</property>
+            <property name="appWorkingDir">target/arquillian-tomee</property>
+            <property name="cleanOnStartUp">true</property>
+            <property name="classifier">plus</property>
+            <property name="properties">
+                openejb.deployments.classpath=false
+                tomee.mp.scan=all
+            </property>
+        </configuration>
+    </container>
+
+</arquillian>

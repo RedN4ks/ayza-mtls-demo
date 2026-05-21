@@ -1,0 +1,18 @@
+<configuration>
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <logger name="com.example" level="INFO"/>
+    <logger name="nl.altindag" level="INFO"/>
+    <logger name="org.jboss.arquillian" level="INFO"/>
+    <logger name="com.github.tomakehurst.wiremock" level="WARN"/>
+    <logger name="org.eclipse.jetty" level="WARN"/>
+    <logger name="WireMock" level="INFO"/>
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+    </root>
+</configuration>
