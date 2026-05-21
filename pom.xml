@@ -24,6 +24,7 @@
         <!-- Runtime stack -->
         <jakartaee.version>10.0.0</jakartaee.version>
         <mp.config.version>3.1</mp.config.version>
+        <mp.rest-client.version>3.0.1</mp.rest-client.version>
         <tomee.version>10.1.5</tomee.version>
 
         <!-- Library under demo -->
@@ -72,6 +73,12 @@
             <groupId>org.eclipse.microprofile.config</groupId>
             <artifactId>microprofile-config-api</artifactId>
             <version>${mp.config.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.microprofile.rest.client</groupId>
+            <artifactId>microprofile-rest-client-api</artifactId>
+            <version>${mp.rest-client.version}</version>
             <scope>provided</scope>
         </dependency>
 

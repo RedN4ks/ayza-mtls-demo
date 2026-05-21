@@ -183,6 +183,11 @@ public class MtlsHttpClient {
         // The JDK HttpClient has no close() and uses daemon threads.
     }
 
+    /** Exposes the live SSLFactory so other HTTP client beans can share the same hot-swappable SSLContext. */
+    public SSLFactory getSslFactory() {
+        return sslFactory;
+    }
+
     /** Public API used by JAX-RS resources. */
     public HttpResponse<String> get(String url) throws Exception {
         HttpRequest request = HttpRequest.newBuilder()

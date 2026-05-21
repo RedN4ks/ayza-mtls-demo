@@ -62,7 +62,7 @@ Throughout the manifest, you'll lean on three things:
 
 - **`./tools/CertInspector.java target/pki/client-identity.p12`**
   Says what's currently on disk.
-  Run with `java --source 17 tools/CertInspector.java <path>`.
+  Run with `java --source 25 tools/CertInspector.java <path>`.
 
 - **`curl http://localhost:8080/demo/api/admin/identity`**
   Says what's currently *in the JVM's KeyManager* (i.e. what the webapp would
@@ -83,7 +83,7 @@ wire are all in agreement.
 ```bash
 # T3
 ./scripts/rotate-client-cert.sh 60               # fresh cert, 60-min TTL
-java --source 17 tools/CertInspector.java target/pki/client-identity.p12
+java --source 25 tools/CertInspector.java target/pki/client-identity.p12
 curl -s http://localhost:8080/demo/api/admin/identity | jq .
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080/demo/api/orders
 ```
@@ -156,7 +156,7 @@ atomic. With Ayza's `SSLFactoryUtils.reload(...)` this should never happen.
 # T3
 ./scripts/rotate-client-cert.sh 1                # 60-second TTL
 sleep 50                                         # leave ~10s on the clock
-java --source 17 tools/CertInspector.java target/pki/client-identity.p12
+java --source 25 tools/CertInspector.java target/pki/client-identity.p12
 # (expect "Remaining: 0d 00h 00m 10s" give or take)
 
 ./scripts/rotate-client-cert.sh 5                # fresh 5-min cert

@@ -4,14 +4,20 @@ A small Jakarta EE 10 / TomEE 10 webapp showing how to hot-reload mTLS material
 with the [Ayza](https://github.com/Hakky54/ayza) library — no client rebuild,
 no connection-pool reset, no downtime.
 
-The webapp exposes a single business endpoint:
+The webapp exposes four business endpoints, each using a different HTTP client,
+all sharing the same Ayza-managed `SSLContext`:
 
-    GET /demo/api/orders
+| Endpoint                    | HTTP client                          |
+|-----------------------------|--------------------------------------|
+| `GET /demo/api/orders`      | `java.net.http.HttpClient` (JDK 11+) |
+| `GET /demo/api/orders/legacy`  | `HttpURLConnection` (legacy Java)  |
+| `GET /demo/api/orders/jaxrs`   | Jakarta REST `Client` (JAX-RS)     |
+| `GET /demo/api/orders/mp-rest` | MicroProfile REST Client           |
 
-It internally calls a mTLS-protected upstream (a WireMock instance running
-locally for the demo) using `java.net.http.HttpClient` over an Ayza-managed
-`SSLContext`. A background scheduler periodically re-reads the client
-identity P12 from disk and atomically swaps it into the live SSL context.
+Every endpoint calls the same mTLS-protected upstream (a WireMock instance
+running locally for the demo). A background scheduler periodically re-reads the
+client identity P12 from disk and atomically swaps it into the live SSL context.
+All four HTTP clients benefit from the hot-reload without any rebuild.
 
 ## What's in here
 
@@ -30,10 +36,14 @@ ayza-mtls-demo/
 ├── src/main/java/com/example/
 │   ├── JaxRsApplication.java          ← @ApplicationPath("/api")
 │   ├── mtls/
-│   │   ├── MtlsHttpClient.java        ← @ApplicationScoped — owns SSLFactory + HttpClient
+│   │   ├── MtlsHttpClient.java        ← @ApplicationScoped — owns SSLFactory + JDK HttpClient
 │   │   └── IdentitySummary.java       ← record returned by /admin endpoints
 │   └── api/
-│       ├── OrdersResource.java        ← GET /orders
+│       ├── OrdersResource.java        ← GET /orders          (JDK HttpClient)
+│       ├── LegacyOrdersResource.java  ← GET /orders/legacy   (HttpURLConnection)
+│       ├── JaxRsClientOrdersResource.java ← GET /orders/jaxrs    (JAX-RS Client)
+│       ├── MpRestOrdersResource.java  ← GET /orders/mp-rest  (MicroProfile REST Client)
+│       ├── UpstreamOrdersClient.java  ← @RegisterRestClient interface (MP REST)
 │       └── AdminResource.java         ← POST /admin/reload-ssl, GET /admin/identity
 ├── src/main/resources/META-INF/microprofile-config.properties
 ├── src/main/webapp/WEB-INF/beans.xml
@@ -48,7 +58,7 @@ ayza-mtls-demo/
 
 ## Prerequisites
 
-- **JDK 17+** (TomEE 10 requires it)
+- **JDK 25** (IBM Semeru Open JDK 25 recommended; `maven.compiler.source/target=25`)
 - **Maven 3.9+**
 - **openssl 1.1.1+** and **keytool** (ships with the JDK)
 - **bash** (Windows users: WSL or Git Bash)
@@ -108,7 +118,10 @@ mvn exec:java@mock-upstream             # WireMock on :18443
 mvn tomee:run                            # webapp on :8080/demo
 
 # T3 (new terminal)
-curl http://localhost:8080/demo/api/orders
+curl http://localhost:8080/demo/api/orders            # JDK HttpClient
+curl http://localhost:8080/demo/api/orders/legacy     # HttpURLConnection
+curl http://localhost:8080/demo/api/orders/jaxrs      # JAX-RS Client
+curl http://localhost:8080/demo/api/orders/mp-rest    # MicroProfile REST Client
 curl http://localhost:8080/demo/api/admin/identity | jq .
 ./scripts/rotate-client-cert.sh 5
 curl -X POST http://localhost:8080/demo/api/admin/reload-ssl | jq .
